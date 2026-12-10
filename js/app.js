@@ -178,14 +178,22 @@ function viewQuestion(s, { t }, mode) {
   </main>`, "q-in");
 }
 
+const L = (i) => String.fromCharCode(65 + i);
+const l = (i) => String.fromCharCode(97 + i);
+
 function body(q) {
   if (q.kind === "mcq") return `<div class="opts">${q.options.map((o, i) =>
-    `<button class="opt" data-act="pick" data-i="${i}"><span class="L">${"ABCDE"[i]}</span><span class="o">${rich(o)}</span></button>`).join("")}</div>`;
+    `<button class="opt" data-act="pick" data-i="${i}"><span class="L">${L(i)}</span><span class="o">${rich(o)}</span></button>`).join("")}</div>`;
   if (q.kind === "tf") return `<div class="tfs">${q.statements.map((st, i) =>
     `<div class="tf" data-i="${i}"><p>${rich(st.text)}</p>${st.ans === null ? `<span class="nokey">No key</span>` :
       `<div class="tfb"><button data-act="tf" data-v="T">T</button><button data-act="tf" data-v="F">F</button></div>`}<p class="tfn" hidden></p></div>`).join("")}</div>
     <button class="btn primary check" data-act="check" disabled>Check answers</button>`;
-  const opts = q.options ? `<ol class="plain">${q.options.map((o, i) => `<li><span class="L">${String.fromCharCode(65 + i)}</span>${rich(o)}</li>`).join("")}</ol>` : "";
+  if (q.kind === "match") return `<ol class="plain mchoices">${q.choices.map((c, i) => `<li><span class="L">${l(i)}</span>${rich(c)}</li>`).join("")}</ol>
+    <div class="tfs">${q.items.map((it, i) => `<div class="tf mi" data-i="${i}"><p>${rich(it.text)}</p>
+      <select class="msel" data-act="match" aria-label="Answer for item ${i + 1}"><option value="">Choose a letter</option>${q.choices.map((c, j) =>
+        `<option value="${j}">${l(j)} · ${esc(c)}</option>`).join("")}</select><p class="tfn" hidden></p></div>`).join("")}</div>
+    <button class="btn primary check" data-act="mcheck" disabled>Check answers</button>`;
+  const opts = q.options ? `<ol class="plain">${q.options.map((o, i) => `<li><span class="L">${L(i)}</span>${rich(o)}</li>`).join("")}</ol>` : "";
   return `${opts}<button class="btn primary reveal" data-act="reveal">Show answer</button>`;
 }
 
@@ -256,7 +264,7 @@ $app.addEventListener("click", (e) => {
       else b.classList.add("dim");
     });
     if (!ok) article.querySelector(".opts").classList.add("shake");
-    finishQuestion(article, ok, q, ok ? "Correct" : `Wrong. The answer is ${"ABCDE"[q.answer]}`);
+    finishQuestion(article, ok, q, ok ? "Correct" : `Wrong. The answer is ${L(q.answer)}`);
   } else if (act === "tf") {
     const row = el.closest(".tf");
     row.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === el));
@@ -280,6 +288,20 @@ $app.addEventListener("click", (e) => {
     const all = good === need;
     if (!all) article.querySelector(".tfs").classList.add("shake");
     finishQuestion(article, all, q, all ? "All correct" : `${good} of ${need} correct`);
+  } else if (act === "mcheck") {
+    article.dataset.done = "1";
+    let good = 0;
+    article.querySelectorAll(".mi").forEach((row) => {
+      const it = q.items[+row.dataset.i], sel = row.querySelector("select");
+      const ok = +sel.value === it.ans; if (ok) good++;
+      sel.disabled = true;
+      row.classList.add(ok ? "right" : "wrong");
+      if (!ok) { const n = row.querySelector(".tfn"); n.innerHTML = `Answer: <b>${l(it.ans)}</b> · ${rich(q.choices[it.ans])}`; n.hidden = false; }
+    });
+    el.hidden = true;
+    const all = good === q.items.length;
+    if (!all) article.querySelector(".tfs").classList.add("shake");
+    finishQuestion(article, all, q, all ? "All correct" : `${good} of ${q.items.length} correct`);
   } else if (act === "reveal") {
     el.remove();
     const fb = article.querySelector(".fb");
@@ -297,6 +319,14 @@ $app.addEventListener("click", (e) => {
     requestAnimationFrame(() => next.classList.add("show"));
     $app.querySelector(".qbar > i").style.width = Math.round((100 * (session.i + 1)) / session.ids.length) + "%";
   }
+});
+
+$app.addEventListener("change", (e) => {
+  const sel = e.target.closest("select.msel");
+  if (!sel) return;
+  const article = sel.closest(".q");
+  const sels = [...article.querySelectorAll("select.msel")];
+  article.querySelector(".check").disabled = sels.some((x) => x.value === "");
 });
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

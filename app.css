@@ -301,3 +301,14 @@ b { font-weight: 700; }
   .hero-stats, .grid4 { grid-template-columns: repeat(2, 1fr); }
   .stem { font-size: 18.5px; }
 }
+
+/* matching questions: lettered choices, one picker per item */
+.mchoices { margin-bottom: 14px; padding: 12px 14px; border-radius: var(--r-md); background: var(--track); }
+.mchoices .L { text-transform: lowercase; background: var(--surface-2); }
+.msel {
+  width: 100%; min-height: 44px; padding: 0 12px; border-radius: var(--r-sm); border: 1.5px solid var(--line);
+  background: var(--surface-2); color: inherit; font-family: inherit; font-size: 16px; font-weight: 600;
+}
+.msel:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.mi.right .msel { border-color: var(--ok); }
+.mi.wrong .msel { border-color: var(--bad); }
