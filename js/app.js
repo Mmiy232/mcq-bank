@@ -125,6 +125,7 @@ function viewTopic(s, { b, t }) {
   const ts = tStats(t);
   const wrong = t.questions.filter((q) => prog[q.id] && prog[q.id].r === 0).length;
   const starred = t.questions.filter((q) => q.star).length;
+  const minis = t.questions.filter((q) => q.min).length;
   const left = ts.total - ts.answered;
   const main = !ts.answered ? "Start" : left ? `Continue (${left} left)` : "Start again";
   const base = `#/q/${s.id}/${t.id}`;
@@ -142,6 +143,7 @@ function viewTopic(s, { b, t }) {
       <a class="btn primary" href="${base}/all">${main}</a>
       <a class="btn ${wrong ? "" : "off"}" ${wrong ? `href="${base}/mistakes"` : 'aria-disabled="true"'}>Review mistakes <em>${wrong}</em></a>
       <a class="btn ${starred ? "" : "off"}" ${starred ? `href="${base}/star"` : 'aria-disabled="true"'}>Repeated in exams ★ <em>${starred}</em></a>
+      ${minis ? `<a class="btn minbtn" href="${base}/min">Ministerial questions <em>${minis}</em></a>` : ""}
       <button class="btn ghost ${confirming ? "danger" : ""}" data-act="reset" data-tid="${esc(t.id)}" ${ts.answered ? "" : "disabled"}>
         ${confirming ? "Tap again to reset this topic" : "Reset progress"}</button>
     </div></main>`);
@@ -151,6 +153,7 @@ function buildSession(s, t, mode) {
   let qs = t.questions;
   if (mode === "mistakes") qs = qs.filter((q) => prog[q.id] && prog[q.id].r === 0);
   if (mode === "star") qs = qs.filter((q) => q.star);
+  if (mode === "min") qs = qs.filter((q) => q.min);
   let i = 0;
   if (mode === "all") { i = qs.findIndex((q) => !prog[q.id]); if (i < 0) i = 0; }
   return { key: `${s.id}/${t.id}/${mode}`, sid: s.id, tid: t.id, mode, ids: qs.map((q) => q.id), i, results: {} };
@@ -169,7 +172,7 @@ function viewQuestion(s, { t }, mode) {
     <header class="qtop"><a class="back" href="${back}" aria-label="Close">${backIcon}</a>
       <div class="qbar"><i data-w="${Math.round((100 * (n - 1)) / total)}"></i></div><span class="qn">${n}/${total}</span></header>
     <article class="q" data-qid="${q.id}">
-      <div class="qmeta"><span class="src">${esc(q.src)}</span>${q.star ? `<span class="star">★ Repeated</span>` : ""}</div>
+      <div class="qmeta"><span class="src">${esc(q.src)}</span>${q.star ? `<span class="star">★ Repeated</span>` : ""}${q.min ? `<span class="min">Ministerial ${esc(q.min.join(", "))}</span>` : ""}</div>
       <h2 class="stem">${rich(q.stem)}</h2>
       ${body(q)}
       <section class="fb" hidden></section>

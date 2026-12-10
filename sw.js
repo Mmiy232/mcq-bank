@@ -1,6 +1,6 @@
 // Offline support. App files: served from cache at once, refreshed in the background
 // (an update shows on the next open). Bump CACHE when the file list changes.
-const CACHE = "mcqbank-v2";
+const CACHE = "mcqbank-v3";
 const FONTS = "mcqbank-fonts-v1";
 const SHELL = ["./", "index.html", "app.css", "js/app.js", "js/progress.js", "js/render.js",
   "data/index.json", "data/surgery.json", "data/medicine.json", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
